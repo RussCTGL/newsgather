@@ -30,7 +30,7 @@ def _seed_signal(fake_db, filing_id, ticker, *, headline, score, sentiment="bull
 
 def _wire(monkeypatch):
     sent, alerts = [], []
-    monkeypatch.setattr(report, "send_email", lambda subj, body: sent.append((subj, body)))
+    monkeypatch.setattr(report, "send_email", lambda subj, body, html_body=None: sent.append((subj, body)))
     monkeypatch.setattr(report, "send_alert", lambda msg: alerts.append(msg))
     return sent, alerts
 

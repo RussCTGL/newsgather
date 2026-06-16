@@ -3,8 +3,27 @@
 from __future__ import annotations
 
 from app.models import FilingExtraction, MaterialEvent
-from app.services.report_generator import DISCLAIMER, daily_report, filing_brief
+from app.services.report_generator import (
+    DISCLAIMER,
+    daily_report,
+    daily_report_html,
+    daily_report_text,
+    filing_brief,
+)
 from app.services.signal_scorer import score_extraction
+
+_SAMPLE = [
+    {
+        "ticker": "SMCI", "company": "Super Micro", "form_type": "8-K",
+        "headline": "Closes $1.5B convertible offering", "signal_type": "Capital raise",
+        "importance": "high", "tone": "neutral", "score": 9.0, "source_url": "https://sec.gov/smci",
+    },
+    {
+        "ticker": "SMCI", "company": "Super Micro", "form_type": "8-K",
+        "headline": "Closes $1.5B convertible offering", "signal_type": "Material contract",
+        "importance": "medium", "tone": "neutral", "score": 8.0, "source_url": "https://sec.gov/smci",
+    },
+]
 
 
 def test_filing_brief_includes_disclaimer_and_signals():
@@ -57,6 +76,27 @@ def test_daily_report_ranks_and_tabulates():
     assert "| NVDA | 8-K | guidance | High | Bullish |" in md
     assert md.index("NVIDIA") < md.index("AMD")  # highest score first
     assert DISCLAIMER in md
+
+
+def test_html_email_has_no_raw_markdown_and_links_filing():
+    html = daily_report_html("2026-06-15", _SAMPLE)
+    # No raw markdown syntax leaking into the email.
+    for sym in ("##", "**", "|---|", "- Capital raise"):
+        assert sym not in html
+    assert "<h1" in html and "Signal10Q Daily Brief" in html
+    assert 'href="https://sec.gov/smci"' in html       # clickable filing link
+    assert "Closes $1.5B convertible offering" in html  # headline present
+    assert "Capital raise" in html and "Material contract" in html
+    assert DISCLAIMER in html
+
+
+def test_text_email_is_clean_plaintext():
+    text = daily_report_text("2026-06-15", _SAMPLE)
+    for sym in ("#", "*", "|", "<"):
+        assert sym not in text
+    assert "SIGNAL10Q DAILY BRIEF" in text
+    assert "Capital raise [High, Neutral]" in text
+    assert DISCLAIMER in text
 
 
 def test_daily_report_groups_multiple_signals_per_filing():

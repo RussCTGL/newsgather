@@ -73,6 +73,11 @@ class FakeDB:
         if "update filings set status = 'failed'" in s:
             self._update_filing(p[1], status="failed", error=p[0])
             return None
+        if "update filings set status = 'reported'" in s:
+            for f in self.filings:
+                if f["status"] == "extracted":
+                    f["status"] = "reported"
+            return None
 
         if "delete from extracted_signals where filing_id" in s:
             self.signals = [sig for sig in self.signals if sig["filing_id"] != p[0]]
@@ -122,11 +127,11 @@ class FakeDB:
             return out
 
         if "from extracted_signals s" in s:
-            report_date, limit = p[0], p[1]
+            limit = p[0] if p else 100
             rows = []
             for sig in self.signals:
                 f = next((x for x in self.filings if x["id"] == sig["filing_id"]), None)
-                if not f or f["filing_date"] != report_date:
+                if not f or f["status"] != "extracted":
                     continue
                 company = next((c for c in self.companies if c["id"] == f["company_id"]), {})
                 rows.append({
