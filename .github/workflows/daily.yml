@@ -1,0 +1,40 @@
+name: daily-intelligence
+
+on:
+  schedule:
+    # 02:30 UTC ≈ 22:30 ET during EST. GitHub cron does not honor DST — during
+    # EDT this fires at 22:30 EDT? No: it stays 02:30 UTC = 21:30 EDT. Adjust to
+    # "30 3 * * *" if you want a consistent 22:30 ET year-round during EDT.
+    - cron: "30 2 * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  # Prevent overlapping runs from racing on the same filings.
+  group: daily-intelligence
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+      GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      REPORT_RECIPIENT_EMAIL: ${{ secrets.REPORT_RECIPIENT_EMAIL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Collect & extract filings
+        run: python -m app.jobs.collect_filings
+      - name: Generate daily report
+        run: python -m app.jobs.generate_daily_report

@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Env & secrets
+.env
+*.local
+
+# Logs
+*.log
+
+# Data / caches
+reports/daily/*
+reports/filings/*
+!reports/daily/.gitkeep
+!reports/filings/.gitkeep
+data/
+*.sqlite
+
+# Node / frontend
+node_modules/
+.next/
+dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

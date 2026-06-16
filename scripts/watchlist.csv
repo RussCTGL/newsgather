@@ -1,0 +1,15 @@
+ticker,cik,name,sector
+NVDA,1045810,NVIDIA Corporation,Semiconductors
+AMD,2488,Advanced Micro Devices Inc,Semiconductors
+AVGO,1730168,Broadcom Inc,Semiconductors
+ARM,1973239,Arm Holdings plc,Semiconductors
+TSM,1046179,Taiwan Semiconductor Manufacturing,Semiconductors
+ASML,937966,ASML Holding NV,Semiconductors
+MSFT,789019,Microsoft Corporation,Big Tech
+GOOGL,1652044,Alphabet Inc,Big Tech
+META,1326801,Meta Platforms Inc,Big Tech
+AMZN,1018724,Amazon.com Inc,Big Tech
+TSLA,1318605,Tesla Inc,Big Tech
+AAPL,320193,Apple Inc,Big Tech
+PLTR,1321655,Palantir Technologies Inc,High-growth software
+SMCI,1375365,Super Micro Computer Inc,Data Center Infrastructure
